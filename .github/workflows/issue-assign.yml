@@ -1,0 +1,62 @@
+name: Issue Assignment
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+
+jobs:
+  assign:
+    if: github.event.issue.pull_request == null
+    runs-on: ubuntu-latest
+    steps:
+      - name: Assign commenter to issue
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const body = context.payload.comment.body.toLowerCase();
+            const phrases = [
+              'assign me',
+              "i'd like to work on this",
+              'i would like to work on this'
+            ];
+
+            const wantsAssignment = phrases.some((phrase) => body.includes(phrase));
+
+            if (!wantsAssignment) {
+              core.info('Comment does not request assignment.');
+              return;
+            }
+
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const issueNumber = context.payload.issue.number;
+            const commenter = context.payload.comment.user.login;
+
+            try {
+              await github.rest.issues.addAssignees({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                assignees: [commenter],
+              });
+
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                body: `Thanks, @${commenter}! I've assigned this issue to you. If you run into blockers, reply here and we'll help. Don't forget to ⭐ star and 🍴 fork the repo to support the project!`,
+              });
+            } catch (error) {
+              core.warning(`Failed to assign issue automatically: ${error.message}`);
+
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                body: `Thanks, @${commenter}! I couldn't assign this issue automatically, but a maintainer can assign it next. If you run into blockers, reply here and we'll help. Don't forget to ⭐ star and 🍴 fork the repo to support the project!`,
+              });
+            }
