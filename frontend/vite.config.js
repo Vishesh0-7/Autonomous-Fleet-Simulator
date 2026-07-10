@@ -7,9 +7,9 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
-      '/robots': 'http://localhost:8000',
-      '/fleet': 'http://localhost:8000',
-      '/reset': 'http://localhost:8000',
+      '/robots': process.env.VITE_API_URL || 'http://localhost:8000',
+      '/fleet': process.env.VITE_API_URL || 'http://localhost:8000',
+      '/reset': process.env.VITE_API_URL || 'http://localhost:8000',
     }
   }
 })

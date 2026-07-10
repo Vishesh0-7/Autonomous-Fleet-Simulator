@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import './ManagementDashboard.css';
 
-const API_BASE_URL = 'http://localhost:8000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 const TASK_TYPES = [
   { value: 'pickup', label: 'Pickup', icon: '📦' },
